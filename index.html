@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator Pro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --accent-color: #7209b7;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7ff;
+            color: var(--dark-color);
+        }
+        
+        .navbar {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary-color) !important;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 60px 0;
+            border-radius: 0 0 20px 20px;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 20px;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+        
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            padding: 10px 15px;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(67, 97, 238, 0.25);
+        }
+        
+        .qr-container {
+            background-color: white;
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 300px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .tab-content {
+            padding: 20px;
+            background-color: white;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .nav-tabs {
+            border-bottom: none;
+        }
+        
+        .nav-tabs .nav-link {
+            border-radius: 10px 10px 0 0;
+            border: none;
+            color: var(--dark-color);
+            font-weight: 500;
+        }
+        
+        .nav-tabs .nav-link.active {
+            background-color: white;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        .feature-icon {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+        
+        .footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 40px 0;
+            margin-top: 60px;
+        }
+        
+        .color-option {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            margin-right: 10px;
+            border: 2px solid transparent;
+            transition: border-color 0.2s;
+        }
+        
+        .color-option.active {
+            border-color: var(--dark-color);
+        }
+        
+        .download-btn {
+            margin: 5px;
+        }
+        
+        .history-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .history-item:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1050;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-qr-code"></i> QR Code Generator Pro
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#generator">Generator</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#features">Features</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#history">History</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#about">About</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-4 fw-bold mb-4">Create Custom QR Codes Instantly</h1>
+            <p class="lead mb-5">Generate QR codes for URLs, text, contacts, WiFi, and more with our easy-to-use tool</p>
+            <a href="#generator" class="btn btn-light btn-lg">Get Started</a>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container my-5">
+        <div class="row">
+            <!-- QR Code Generator -->
+            <div class="col-lg-8" id="generator">
+                <div class="card">
+                    <div class="card-body">
+                        <h2 class="card-title mb-4">QR Code Generator</h2>
+                        
+                        <!-- Tabs for different QR types -->
+                        <ul class="nav nav-tabs" id="qrTypeTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="url-tab" data-bs-toggle="tab" data-bs-target="#url" type="button" role="tab">URL</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="text-tab" data-bs-toggle="tab" data-bs-target="#text" type="button" role="tab">Text</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="wifi-tab" data-bs-toggle="tab" data-bs-target="#wifi" type="button" role="tab">WiFi</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="contact-tab" data-bs-toggle="tab" data-bs-target="#contact" type="button" role="tab">Contact</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="email-tab" data-bs-toggle="tab" data-bs-target="#email" type="button" role="tab">Email</button>
+                            </li>
+                        </ul>
+                        
+                        <!-- Tab Content -->
+                        <div class="tab-content" id="qrTypeTabsContent">
+                            <!-- URL Tab -->
+                            <div class="tab-pane fade show active" id="url" role="tabpanel">
+                                <div class="mb-3">
+                                    <label for="urlInput" class="form-label">Enter URL</label>
+                                    <input type="text" class="form-control" id="urlInput" placeholder="https://example.com">
+                                </div>
+                            </div>
+                            
+                            <!-- Text Tab -->
+                            <div class="tab-pane fade" id="text" role="tabpanel">
+                                <div class="mb-3">
+                                    <label for="textInput" class="form-label">Enter Text</label>
+                                    <textarea class="form-control" id="textInput" rows="3" placeholder="Enter your text here"></textarea>
+                                </div>
+                            </div>
+                            
+                            <!-- WiFi Tab -->
+                            <div class="tab-pane fade" id="wifi" role="tabpanel">
+                                <div class="mb-3">
+                                    <label for="wifiSSID" class="form-label">Network Name (SSID)</label>
+                                    <input type="text" class="form-control" id="wifiSSID" placeholder="Your WiFi network name">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="wifiPassword" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="wifiPassword" placeholder="Your WiFi password">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="wifiType" class="form-label">Security Type</label>
+                                    <select class="form-select" id="wifiType">
+                                        <option value="WPA">WPA/WPA2</option>
+                                        <option value="WEP">WEP</option>
+                                        <option value="nopass">No Password</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- Contact Tab -->
+                            <div class="tab-pane fade" id="contact" role="tabpanel">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="contactName" class="form-label">Name</label>
+                                        <input type="text" class="form-control" id="contactName" placeholder="John Doe">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="contactPhone" class="form-label">Phone</label>
+                                        <input type="text" class="form-control" id="contactPhone" placeholder="+1234567890">
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="contactEmail" class="form-label">Email</label>
+                                        <input type="email" class="form-control" id="contactEmail" placeholder="john@example.com">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="contactCompany" class="form-label">Company</label>
+                                        <input type="text" class="form-control" id="contactCompany" placeholder="Company Inc.">
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="contactAddress" class="form-label">Address</label>
+                                    <input type="text" class="form-control" id="contactAddress" placeholder="123 Main St, City, Country">
+                                </div>
+                            </div>
+                            
+                            <!-- Email Tab -->
+                            <div class="tab-pane fade" id="email" role="tabpanel">
+                                <div class="mb-3">
+                                    <label for="emailAddress" class="form-label">Email Address</label>
+                                    <input type="email" class="form-control" id="emailAddress" placeholder="recipient@example.com">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="emailSubject" class="form-label">Subject</label>
+                                    <input type="text" class="form-control" id="emailSubject" placeholder="Email subject">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="emailBody" class="form-label">Message</label>
+                                    <textarea class="form-control" id="emailBody" rows="3" placeholder="Your email message"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Customization Options -->
+                        <div class="mt-4">
+                            <h5 class="mb-3">Customize Your QR Code</h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="qrSize" class="form-label">Size</label>
+                                    <select class="form-select" id="qrSize">
+                                        <option value="200">Small (200x200)</option>
+                                        <option value="300" selected>Medium (300x300)</option>
+                                        <option value="400">Large (400x400)</option>
+                                        <option value="500">Extra Large (500x500)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="qrErrorCorrection" class="form-label">Error Correction</label>
+                                    <select class="form-select" id="qrErrorCorrection">
+                                        <option value="L">Low (~7%)</option>
+                                        <option value="M" selected>Medium (~15%)</option>
+                                        <option value="Q">High (~25%)</option>
+                                        <option value="H">Highest (~30%)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Foreground Color</label>
+                                    <div class="d-flex align-items-center">
+                                        <div class="color-option active" style="background-color: #000000" data-color="#000000"></div>
+                                        <div class="color-option" style="background-color: #4361ee" data-color="#4361ee"></div>
+                                        <div class="color-option" style="background-color: #7209b7" data-color="#7209b7"></div>
+                                        <div class="color-option" style="background-color: #f72585" data-color="#f72585"></div>
+                                        <div class="color-option" style="background-color: #3a0ca3" data-color="#3a0ca3"></div>
+                                        <input type="color" class="form-control form-control-color ms-2" id="fgColor" value="#000000">
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Background Color</label>
+                                    <div class="d-flex align-items-center">
+                                        <div class="color-option active" style="background-color: #ffffff" data-bg-color="#ffffff"></div>
+                                        <div class="color-option" style="background-color: #f8f9fa" data-bg-color="#f8f9fa"></div>
+                                        <div class="color-option" style="background-color: #e9ecef" data-bg-color="#e9ecef"></div>
+                                        <div class="color-option" style="background-color: #dee2e6" data-bg-color="#dee2e6"></div>
+                                        <div class="color-option" style="background-color: #f1f3f5" data-bg-color="#f1f3f5"></div>
+                                        <input type="color" class="form-control form-control-color ms-2" id="bgColor" value="#ffffff">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="logoUpload" class="form-label">Add Logo (optional)</label>
+                                <input type="file" class="form-control" id="logoUpload" accept="image/*">
+                                <div class="form-text">Recommended: Transparent PNG, max 30% of QR code size</div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 mt-4">
+                            <button class="btn btn-primary" id="generateBtn">Generate QR Code</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- QR Code Display -->
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Your QR Code</h5>
+                        <div class="qr-container" id="qrContainer">
+                            <div class="text-center text-muted">
+                                <i class="bi bi-qr-code" style="font-size: 5rem;"></i>
+                                <p class="mt-3">Your QR code will appear here</p>
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2 mt-3" id="downloadOptions" style="display: none;">
+                            <button class="btn btn-outline-primary download-btn" id="downloadPNG">Download as PNG</button>
+                            <button class="btn btn-outline-primary download-btn" id="downloadSVG">Download as SVG</button>
+                            <button class="btn btn-outline-primary download-btn" id="downloadJPG">Download as JPG</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- History Panel -->
+                <div class="card mt-4" id="historyPanel">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Recent QR Codes</h5>
+                        <div class="history-list" id="historyList">
+                            <p class="text-muted text-center">No history yet</p>
+                        </div>
+                        <button class="btn btn-sm btn-outline-danger w-100 mt-2" id="clearHistory">Clear History</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Features Section -->
+        <div class="row mt-5" id="features">
+            <div class="col-12">
+                <h2 class="text-center mb-4">Features</h2>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <div class="feature-icon">
+                            <i class="bi bi-link-45deg"></i>
+                        </div>
+                        <h5 class="card-title">Multiple Content Types</h5>
+                        <p class="card-text">Create QR codes for URLs, text, WiFi credentials, contact information, and email messages.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <div class="feature-icon">
+                            <i class="bi bi-palette"></i>
+                        </div>
+                        <h5 class="card-title">Customization</h5>
+                        <p class="card-text">Customize colors, size, error correction level, and even add your logo to make QR codes unique.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <div class="feature-icon">
+                            <i class="bi bi-download"></i>
+                        </div>
+                        <h5 class="card-title">Multiple Formats</h5>
+                        <p class="card-text">Download your QR codes in PNG, SVG, or JPG formats to use them anywhere you need.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- About Section -->
+        <div class="row mt-5" id="about">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h2 class="card-title mb-4">About QR Code Generator Pro</h2>
+                        <p>QR Code Generator Pro is a free online tool that allows you to create custom QR codes quickly and easily. Our tool supports multiple content types and offers extensive customization options to ensure your QR codes meet your specific needs.</p>
+                        <p>Whether you need QR codes for business cards, marketing materials, WiFi access, or any other purpose, our tool makes it simple to generate and download high-quality QR codes in just a few clicks.</p>
+                        <p>All QR codes generated on this site are free to use for both personal and commercial purposes. No registration is required, and we don't store your data except for your local history which remains on your device.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>QR Code Generator Pro</h5>
+                    <p>Create custom QR codes for any purpose</p>
+                </div>
+                <div class="col-md-3">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#generator" class="text-white-50">Generator</a></li>
+                        <li><a href="#features" class="text-white-50">Features</a></li>
+                        <li><a href="#about" class="text-white-50">About</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h5>Legal</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-white-50">Privacy Policy</a></li>
+                        <li><a href="#" class="text-white-50">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="my-4 bg-white-50">
+            <div class="text-center">
+                <p class="mb-0">&copy; 2023 QR Code Generator Pro. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Container -->
+    <div class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const generateBtn = document.getElementById('generateBtn');
+            const qrContainer = document.getElementById('qrContainer');
+            const downloadOptions = document.getElementById('downloadOptions');
+            const downloadPNG = document.getElementById('downloadPNG');
+            const downloadSVG = document.getElementById('downloadSVG');
+            const downloadJPG = document.getElementById('downloadJPG');
+            const historyList = document.getElementById('historyList');
+            const clearHistory = document.getElementById('clearHistory');
+            const colorOptions = document.querySelectorAll('.color-option');
+            const fgColorPicker = document.getElementById('fgColor');
+            const bgColorPicker = document.getElementById('bgColor');
+            const logoUpload = document.getElementById('logoUpload');
+            
+            // Variables
+            let currentQRData = '';
+            let currentQRCanvas = null;
+            let qrHistory = JSON.parse(localStorage.getItem('qrHistory')) || [];
+            
+            // Initialize
+            updateHistoryDisplay();
+            
+            // Event Listeners
+            generateBtn.addEventListener('click', generateQRCode);
+            downloadPNG.addEventListener('click', () => downloadQRCode('png'));
+            downloadSVG.addEventListener('click', () => downloadQRCode('svg'));
+            downloadJPG.addEventListener('click', () => downloadQRCode('jpg'));
+            clearHistory.addEventListener('click', clearQRHistory);
+            
+            // Color options
+            colorOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    if (this.dataset.color) {
+                        document.querySelectorAll('[data-color]').forEach(el => el.classList.remove('active'));
+                        this.classList.add('active');
+                        fgColorPicker.value = this.dataset.color;
+                    }
+                    
+                    if (this.dataset.bgColor) {
+                        document.querySelectorAll('[data-bg-color]').forEach(el => el.classList.remove('active'));
+                        this.classList.add('active');
+                        bgColorPicker.value = this.dataset.bgColor;
+                    }
+                });
+            });
+            
+            fgColorPicker.addEventListener('change', function() {
+                document.querySelectorAll('[data-color]').forEach(el => el.classList.remove('active'));
+            });
+            
+            bgColorPicker.addEventListener('change', function() {
+                document.querySelectorAll('[data-bg-color]').forEach(el => el.classList.remove('active'));
+            });
+            
+            // Functions
+            function generateQRCode() {
+                // Get active tab
+                const activeTab = document.querySelector('#qrTypeTabs .nav-link.active').id;
+                let qrData = '';
+                
+                // Get data based on active tab
+                switch(activeTab) {
+                    case 'url-tab':
+                        const urlInput = document.getElementById('urlInput').value.trim();
+                        if (!urlInput) {
+                            showToast('Please enter a URL', 'warning');
+                            return;
+                        }
+                        qrData = urlInput;
+                        break;
+                        
+                    case 'text-tab':
+                        const textInput = document.getElementById('textInput').value.trim();
+                        if (!textInput) {
+                            showToast('Please enter some text', 'warning');
+                            return;
+                        }
+                        qrData = textInput;
+                        break;
+                        
+                    case 'wifi-tab':
+                        const wifiSSID = document.getElementById('wifiSSID').value.trim();
+                        const wifiPassword = document.getElementById('wifiPassword').value;
+                        const wifiType = document.getElementById('wifiType').value;
+                        
+                        if (!wifiSSID) {
+                            showToast('Please enter WiFi network name', 'warning');
+                            return;
+                        }
+                        
+                        qrData = `WIFI:T:${wifiType};S:${wifiSSID};P:${wifiPassword};H:false;;`;
+                        break;
+                        
+                    case 'contact-tab':
+                        const contactName = document.getElementById('contactName').value.trim();
+                        const contactPhone = document.getElementById('contactPhone').value.trim();
+                        const contactEmail = document.getElementById('contactEmail').value.trim();
+                        const contactCompany = document.getElementById('contactCompany').value.trim();
+                        const contactAddress = document.getElementById('contactAddress').value.trim();
+                        
+                        if (!contactName && !contactPhone && !contactEmail) {
+                            showToast('Please enter at least name, phone or email', 'warning');
+                            return;
+                        }
+                        
+                        qrData = 'BEGIN:VCARD\nVERSION:3.0\n';
+                        if (contactName) qrData += `FN:${contactName}\n`;
+                        if (contactPhone) qrData += `TEL:${contactPhone}\n`;
+                        if (contactEmail) qrData += `EMAIL:${contactEmail}\n`;
+                        if (contactCompany) qrData += `ORG:${contactCompany}\n`;
+                        if (contactAddress) qrData += `ADR:;;${contactAddress};;;;\n`;
+                        qrData += 'END:VCARD';
+                        break;
+                        
+                    case 'email-tab':
+                        const emailAddress = document.getElementById('emailAddress').value.trim();
+                        const emailSubject = document.getElementById('emailSubject').value.trim();
+                        const emailBody = document.getElementById('emailBody').value.trim();
+                        
+                        if (!emailAddress) {
+                            showToast('Please enter an email address', 'warning');
+                            return;
+                        }
+                        
+                        qrData = `mailto:${emailAddress}`;
+                        const params = [];
+                        if (emailSubject) params.push(`subject=${encodeURIComponent(emailSubject)}`);
+                        if (emailBody) params.push(`body=${encodeURIComponent(emailBody)}`);
+                        
+                        if (params.length > 0) {
+                            qrData += `?${params.join('&')}`;
+                        }
+                        break;
+                }
+                
+                // Get customization options
+                const size = parseInt(document.getElementById('qrSize').value);
+                const errorCorrectionLevel = document.getElementById('qrErrorCorrection').value;
+                const fgColor = fgColorPicker.value;
+                const bgColor = bgColorPicker.value;
+                
+                // Clear previous QR code
+                qrContainer.innerHTML = '';
+                
+                // Generate QR code
+                const options = {
+                    width: size,
+                    height: size,
+                    color: {
+                        dark: fgColor,
+                        light: bgColor
+                    },
+                    errorCorrectionLevel: errorCorrectionLevel
+                };
+                
+                QRCode.toCanvas(qrData, options, function(error, canvas) {
+                    if (error) {
+                        showToast('Error generating QR code: ' + error, 'danger');
+                        return;
+                    }
+                    
+                    currentQRData = qrData;
+                    currentQRCanvas = canvas;
+                    qrContainer.appendChild(canvas);
+                    downloadOptions.style.display = 'block';
+                    
+                    // Add logo if uploaded
+                    const logoFile = logoUpload.files[0];
+                    if (logoFile) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            const img = new Image();
+                            img.onload = function() {
+                                const ctx = canvas.getContext('2d');
+                                const logoSize = size * 0.2; // Logo is 20% of QR code size
+                                const x = (canvas.width - logoSize) / 2;
+                                const y = (canvas.height - logoSize) / 2;
+                                
+                                // Draw white background for logo
+                                ctx.fillStyle = '#ffffff';
+                                ctx.fillRect(x - 5, y - 5, logoSize + 10, logoSize + 10);
+                                
+                                // Draw logo
+                                ctx.drawImage(img, x, y, logoSize, logoSize);
+                                
+                                // Update current canvas
+                                currentQRCanvas = canvas;
+                            };
+                            img.src = e.target.result;
+                        };
+                        reader.readAsDataURL(logoFile);
+                    }
+                    
+                    // Add to history
+                    addToHistory(qrData, activeTab);
+                    
+                    showToast('QR code generated successfully!', 'success');
+                });
+            }
+            
+            function downloadQRCode(format) {
+                if (!currentQRCanvas) {
+                    showToast('Please generate a QR code first', 'warning');
+                    return;
+                }
+                
+                let dataURL;
+                let filename;
+                let mimeType;
+                
+                switch(format) {
+                    case 'png':
+                        dataURL = currentQRCanvas.toDataURL('image/png');
+                        filename = 'qrcode.png';
+                        mimeType = 'image/png';
+                        break;
+                        
+                    case 'jpg':
+                        dataURL = currentQRCanvas.toDataURL('image/jpeg', 0.9);
+                        filename = 'qrcode.jpg';
+                        mimeType = 'image/jpeg';
+                        break;
+                        
+                    case 'svg':
+                        // For SVG, we need to regenerate the QR code
+                        const size = parseInt(document.getElementById('qrSize').value);
+                        const errorCorrectionLevel = document.getElementById('qrErrorCorrection').value;
+                        const fgColor = fgColorPicker.value;
+                        const bgColor = bgColorPicker.value;
+                        
+                        QRCode.toString(currentQRData, {
+                            type: 'svg',
+                            width: size,
+                            margin: 1,
+                            color: {
+                                dark: fgColor,
+                                light: bgColor
+                            },
+                            errorCorrectionLevel: errorCorrectionLevel
+                        }, function(error, svg) {
+                            if (error) {
+                                showToast('Error generating SVG: ' + error, 'danger');
+                                return;
+                            }
+                            
+                            const blob = new Blob([svg], {type: 'image/svg+xml'});
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = 'qrcode.svg';
+                            document.body.appendChild(a);
+                            a.click();
+                            document.body.removeChild(a);
+                            URL.revokeObjectURL(url);
+                            
+                            showToast('QR code downloaded as SVG', 'success');
+                        });
+                        return;
+                }
+                
+                const a = document.createElement('a');
+                a.href = dataURL;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                
+                showToast(`QR code downloaded as ${format.toUpperCase()}`, 'success');
+            }
+            
+            function addToHistory(data, type) {
+                const timestamp = new Date().getTime();
+                const historyItem = {
+                    id: timestamp,
+                    data: data,
+                    type: type,
+                    timestamp: timestamp
+                };
+                
+                // Add to beginning of array
+                qrHistory.unshift(historyItem);
+                
+                // Limit history to 10 items
+                if (qrHistory.length > 10) {
+                    qrHistory = qrHistory.slice(0, 10);
+                }
+                
+                // Save to localStorage
+                localStorage.setItem('qrHistory', JSON.stringify(qrHistory));
+                
+                // Update display
+                updateHistoryDisplay();
+            }
+            
+            function updateHistoryDisplay() {
+                if (qrHistory.length === 0) {
+                    historyList.innerHTML = '<p class="text-muted text-center">No history yet</p>';
+                    return;
+                }
+                
+                historyList.innerHTML = '';
+                
+                qrHistory.forEach(item => {
+                    const historyItem = document.createElement('div');
+                    historyItem.className = 'history-item';
+                    historyItem.dataset.id = item.id;
+                    
+                    // Create a small canvas for the QR code preview
+                    const previewCanvas = document.createElement('canvas');
+                    previewCanvas.width = 50;
+                    previewCanvas.height = 50;
+                    previewCanvas.className = 'me-2';
+                    previewCanvas.style.float = 'left';
+                    
+                    QRCode.toCanvas(previewCanvas, item.data, {
+                        width: 50,
+                        margin: 1,
+                        color: {
+                            dark: '#000000',
+                            light: '#ffffff'
+                        }
+                    }, function(error) {
+                        if (error) console.error(error);
+                    });
+                    
+                    // Format date
+                    const date = new Date(item.timestamp);
+                    const formattedDate = `${date.toLocaleDateString()} ${date.toLocaleTimeString()}`;
+                    
+                    // Get type name
+                    let typeName = '';
+                    switch(item.type) {
+                        case 'url-tab': typeName = 'URL'; break;
+                        case 'text-tab': typeName = 'Text'; break;
+                        case 'wifi-tab': typeName = 'WiFi'; break;
+                        case 'contact-tab': typeName = 'Contact'; break;
+                        case 'email-tab': typeName = 'Email'; break;
+                    }
+                    
+                    historyItem.innerHTML = `
+                        <div class="d-flex align-items-center">
+                            <div>
+                                <strong>${typeName}</strong>
+                                <div class="small text-muted">${formattedDate}</div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    historyItem.prepend(previewCanvas);
+                    
+                    // Add click event to regenerate this QR code
+                    historyItem.addEventListener('click', function() {
+                        // Set the data based on type
+                        switch(item.type) {
+                            case 'url-tab':
+                                document.getElementById('url-tab').click();
+                                document.getElementById('urlInput').value = item.data;
+                                break;
+                                
+                            case 'text-tab':
+                                document.getElementById('text-tab').click();
+                                document.getElementById('textInput').value = item.data;
+                                break;
+                                
+                            case 'wifi-tab':
+                                document.getElementById('wifi-tab').click();
+                                // Parse WiFi data
+                                const wifiMatch = item.data.match(/WIFI:T:(.*?);S:(.*?);P:(.*?);/);
+                                if (wifiMatch) {
+                                    document.getElementById('wifiType').value = wifiMatch[1];
+                                    document.getElementById('wifiSSID').value = wifiMatch[2];
+                                    document.getElementById('wifiPassword').value = wifiMatch[3];
+                                }
+                                break;
+                                
+                            case 'contact-tab':
+                                document.getElementById('contact-tab').click();
+                                // Parse vCard data
+                                const fnMatch = item.data.match(/FN:(.*)/);
+                                const telMatch = item.data.match(/TEL:(.*)/);
+                                const emailMatch = item.data.match(/EMAIL:(.*)/);
+                                const orgMatch = item.data.match(/ORG:(.*)/);
+                                const adrMatch = item.data.match(/ADR:;;(.*?);/);
+                                
+                                if (fnMatch) document.getElementById('contactName').value = fnMatch[1];
+                                if (telMatch) document.getElementById('contactPhone').value = telMatch[1];
+                                if (emailMatch) document.getElementById('contactEmail').value = emailMatch[1];
+                                if (orgMatch) document.getElementById('contactCompany').value = orgMatch[1];
+                                if (adrMatch) document.getElementById('contactAddress').value = adrMatch[1];
+                                break;
+                                
+                            case 'email-tab':
+                                document.getElementById('email-tab').click();
+                                // Parse mailto data
+                                const emailMatch = item.data.match(/mailto:(.*)/);
+                                if (emailMatch) {
+                                    document.getElementById('emailAddress').value = emailMatch[1];
+                                    
+                                    // Parse parameters
+                                    const url = new URL(item.data);
+                                    const subject = url.searchParams.get('subject');
+                                    const body = url.searchParams.get('body');
+                                    
+                                    if (subject) document.getElementById('emailSubject').value = subject;
+                                    if (body) document.getElementById('emailBody').value = body;
+                                }
+                                break;
+                        }
+                        
+                        // Generate the QR code
+                        generateQRCode();
+                        
+                        // Scroll to generator
+                        document.getElementById('generator').scrollIntoView({ behavior: 'smooth' });
+                    });
+                    
+                    historyList.appendChild(historyItem);
+                });
+            }
+            
+            function clearQRHistory() {
+                if (confirm('Are you sure you want to clear your QR code history?')) {
+                    qrHistory = [];
+                    localStorage.removeItem('qrHistory');
+                    updateHistoryDisplay();
+                    showToast('History cleared', 'info');
+                }
+            }
+            
+            function showToast(message, type = 'info') {
+                const toastContainer = document.querySelector('.toast-container');
+                const toastId = 'toast-' + Date.now();
+                
+                const toastHTML = `
+                    <div id="${toastId}" class="toast align-items-center text-white bg-${type === 'danger' ? 'danger' : type === 'warning' ? 'warning' : type === 'success' ? 'success' : 'primary'} border-0" role="alert" aria-live="assertive" aria-atomic="true">
+                        <div class="d-flex">
+                            <div class="toast-body">
+                                ${message}
+                            </div>
+                            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                        </div>
+                    </div>
+                `;
+                
+                toastContainer.insertAdjacentHTML('beforeend', toastHTML);
+                
+                const toastElement = document.getElementById(toastId);
+                const toast = new bootstrap.Toast(toastElement, { autohide: true, delay: 3000 });
+                toast.show();
+                
+                toastElement.addEventListener('hidden.bs.toast', function() {
+                    toastElement.remove();
+                });
+            }
+        });
+    </script>
+</body>
+</html>
